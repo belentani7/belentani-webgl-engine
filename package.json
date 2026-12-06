@@ -1,0 +1,62 @@
+{
+  "name": "belentani-webgl-engine",
+  "version": "2.0.0",
+  "description": "BELENTANI Galactic Engine — Visualización galáctica interactiva del universo artístico: 51 tracks, 14 familias, geografía, demografía, WhatsApp phenomenon, 11 personajes narrativos. Three.js r187 + Vite + GLSL + Web Audio 432 Hz. Optimizado para Intel UHD 620.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Pedro Marcos Santos Belentani",
+    "email": "belentani7studio@proton.com",
+    "url": "https://belentani.es"
+  },
+  "contributors": [
+    {
+      "name": "Doinel Atanasiu",
+      "url": "https://github.com/doinel1a/vite-three-js"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/belentani7/belentani-webgl-engine"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write **/**/*.{html,js,mjs,cjs,ts,mts,cts,glsl,vert,frag} --cache",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.3",
+    "@commitlint/config-conventional": "21.2.3",
+    "@eslint/js": "10.0.1",
+    "@ianvs/prettier-plugin-sort-imports": "4.7.1",
+    "@playwright/test": "1.63.0",
+    "cssnano": "9.1.1",
+    "eslint": "10.11.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.6",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "eslint-plugin-unicorn": "76.0.0",
+    "globals": "17.12.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "postcss": "8.5.28",
+    "prettier": "3.9.9",
+    "sass": "1.105.0",
+    "terser": "5.51.2",
+    "vite": "8.3.1",
+    "vite-plugin-glsl": "1.6.1"
+  }
+}
