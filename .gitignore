@@ -42,3 +42,14 @@ yarn-error.log*
 *.sw?
 .vercel
 .env*
+node_modules/
+.next/
+dist/
+out/
+target/
+*.class
+.env
+.env.*
+!.env.example
+.vercel/
+.claude/
