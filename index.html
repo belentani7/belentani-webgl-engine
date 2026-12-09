@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Cabeceras de seguridad Microsoft (patrón de elevacion del ecosistema Belentani) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="DENY" />
+    <meta http-equiv="Referrer-Policy" content="no-referrer" />
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+
+    <!-- GENERAL -->
+    <title>Belentani WebGL Engine — Motor 3D Three.js</title>
+    <meta name="title" content="Belentani WebGL Engine" />
+    <meta name="application-name" content="Belentani WebGL Engine" />
+    <meta
+      name="description"
+      content="Motor 3D WebGL construido sobre Three.js r187. Geometria geodesica, desplazamiento de vertices en tiempo real, camara orbital y shaders GLSL. Base derivada de vite-three-js (MIT, Doinel Atanasiu)."
+    />
+    <meta
+      name="keywords"
+      content="belentani, threejs, three, webgl, 3d, glsl, shader, vite, javascript, geometria geodesica, motor 3d"
+    />
+
+    <!-- OPEN GRAPH -->
+    <meta property="og:url" content="https://belentani.es/webgl-engine" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Belentani WebGL Engine" />
+    <meta property="og:description" content="Motor 3D WebGL construido sobre Three.js r187." />
+    <meta property="og:image" content="/og.jpg" />
+
+    <!-- TWITTER -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="twitter:domain" content="belentani.es" />
+    <meta property="twitter:url" content="https://belentani.es/webgl-engine" />
+    <meta name="twitter:title" content="Belentani WebGL Engine" />
+    <meta name="twitter:description" content="Motor 3D WebGL construido sobre Three.js r187." />
+    <meta name="twitter:image" content="/og.jpg" />
+
+    <!-- CONTACTO OBLIGATORIO ECOSISTEMA BELENTANI -->
+    <meta name="author" content="Pedro Marcos Santos Belentani" />
+    <meta name="contact" content="belentani7studio@proton.com" />
+
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="icon" sizes="192x192" href="/favicon/favicon-192.webp" />
+    <link rel="icon" sizes="512x512" href="/favicon/favicon-512.webp" />
+
+    <meta name="rating" content="General" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#050507" />
+    <meta name="apple-mobile-web-app-title" content="Belentani WebGL" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <noscript class="text-center text-lg">
+      Habilita JavaScript para disfrutar del motor 3D.
+    </noscript>
+    <main class="bg-black text-white flex h-full overflow-hidden">
+      <header class="absolute top-0 left-0 right-0 z-10 p-4 flex justify-between items-start">
+        <div>
+          <h1 class="text-xl font-mono font-bold tracking-wider">Belentani WebGL Engine</h1>
+          <p class="text-xs text-gray-400 mt-1">Three.js r187 · GLSL · Camara orbital · 432 Hz</p>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-gray-500">FPS: <span id="fps">--</span></div>
+          <div class="text-xs text-gray-500">Vert: <span id="verts">--</span></div>
+          <div class="text-xs text-gray-500">Vel: <span id="speed">1.5 · paleta 1</span></div>
+        </div>
+      </header>
+
+      <canvas id="canvas" class="z-0 w-full h-full block"></canvas>
+
+      <footer class="absolute bottom-0 left-0 right-0 z-10 p-4 text-xs text-gray-500 text-center">
+        <p class="mb-2">
+          Contacto: <a href="mailto:belentani7studio@proton.com" class="text-blue-400 hover:underline">belentani7studio@proton.com</a> &middot;
+          Base: <a href="https://github.com/doinel1a/vite-three-js" target="_blank" rel="noopener" class="text-blue-400 hover:underline">vite-three-js (MIT)</a> &middot;
+          Three.js: <a href="https://threejs.org/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">threejs.org (MIT)</a>
+        </p>
+        <p class="text-[10px] text-gray-600 max-w-md mx-auto">
+          Controles: ↑↓ velocidad · ←→ paleta de colores · R resetear velocidad · Arrastra para rotar · Scroll para zoom
+        </p>
+      </footer>
+
+      <script type="module" src="src/app/index.js"></script>
+    </main>
+  </body>
+</html>
