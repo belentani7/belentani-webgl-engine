@@ -7,14 +7,14 @@ import vertex from '../shaders/vertex.glsl';
 const device = {
   width: window.innerWidth,
   height: window.innerHeight,
-  pixelRatio: window.devicePixelRatio,
+  pixelRatio: window.devicePixelRatio
 };
 
 const COLOR_PALETTES = [
-  { a: 0x00ff9f, b: 0xbc13fe }, // cian/magenta (default)
-  { a: 0xffd700, b: 0xff4500 }, // oro/naranja
-  { a: 0x00ffff, b: 0xff00ff }, // cian/magenta neón
-  { a: 0x00ff00, b: 0x0000ff }, // verde/azul
+  { a: 0x00_ff_9f, b: 0xbc_13_fe }, // cian/magenta (default)
+  { a: 0xff_d7_00, b: 0xff_45_00 }, // oro/naranja
+  { a: 0x00_ff_ff, b: 0xff_00_ff }, // cian/magenta neón
+  { a: 0x00_ff_00, b: 0x00_00_ff } // verde/azul
 ];
 
 export default class BelentaniEngine {
@@ -39,7 +39,7 @@ export default class BelentaniEngine {
     this.canvas = canvas;
 
     this.scene = new T.Scene();
-    this.scene.background = new T.Color(0x050507);
+    this.scene.background = new T.Color(0x05_05_07);
 
     this.camera = new T.PerspectiveCamera(60, device.width / device.height, 0.1, 100);
     this.camera.position.set(0, 0, 3);
@@ -49,7 +49,7 @@ export default class BelentaniEngine {
       canvas: this.canvas,
       alpha: true,
       antialias: true,
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: true
     });
     this.renderer.setSize(device.width, device.height);
     this.renderer.setPixelRatio(Math.min(device.pixelRatio, 2));
@@ -67,7 +67,7 @@ export default class BelentaniEngine {
       uTime: { value: 0 },
       uSpeed: { value: this.speed },
       uColorA: { value: new T.Color(COLOR_PALETTES[this.paletteIndex].a) },
-      uColorB: { value: new T.Color(COLOR_PALETTES[this.paletteIndex].b) },
+      uColorB: { value: new T.Color(COLOR_PALETTES[this.paletteIndex].b) }
     };
 
     this.setGeometry();
@@ -86,13 +86,13 @@ export default class BelentaniEngine {
       vertexShader: vertex,
       fragmentShader: fragment,
       wireframe: false,
-      side: T.DoubleSide,
+      side: T.DoubleSide
     });
 
     this.mesh = new T.Mesh(geometry, material);
     this.scene.add(this.mesh);
 
-    const ambient = new T.AmbientLight(0xffffff, 0.6);
+    const ambient = new T.AmbientLight(0xff_ff_ff, 0.6);
     this.scene.add(ambient);
 
     const point = new T.PointLight(COLOR_PALETTES[this.paletteIndex].a, 1, 10);
@@ -105,9 +105,9 @@ export default class BelentaniEngine {
   }
 
   setupStats() {
-    this.fpsEl = document.getElementById('fps');
-    this.vertsEl = document.getElementById('verts');
-    this.speedEl = document.getElementById('speed');
+    this.fpsEl = document.querySelector('#fps');
+    this.vertsEl = document.querySelector('#verts');
+    this.speedEl = document.querySelector('#speed');
     this.frameCount = 0;
     this.lastTime = performance.now();
 
@@ -124,7 +124,7 @@ export default class BelentaniEngine {
     this.uniforms.uColorA.value = new T.Color(p.a);
     this.uniforms.uColorB.value = new T.Color(p.b);
     // Actualizar colores de las luces puntuales
-    const lights = this.scene.children.filter(c => c instanceof T.PointLight);
+    const lights = this.scene.children.filter((c) => c instanceof T.PointLight);
     if (lights[0]) lights[0].color = new T.Color(p.a);
     if (lights[1]) lights[1].color = new T.Color(p.b);
     if (this.speedEl) {
@@ -141,28 +141,33 @@ export default class BelentaniEngine {
   }
 
   bindKeys() {
-    window.addEventListener('keydown', (e) => {
-      switch (e.key) {
-        case 'ArrowUp':
-          e.preventDefault();
+    document.addEventListener('keydown', (event) => {
+      switch (event.key) {
+        case 'ArrowUp': {
+          event.preventDefault();
           this.setSpeed(this.speed + 0.5);
           break;
-        case 'ArrowDown':
-          e.preventDefault();
+        }
+        case 'ArrowDown': {
+          event.preventDefault();
           this.setSpeed(this.speed - 0.5);
           break;
-        case 'ArrowRight':
-          e.preventDefault();
+        }
+        case 'ArrowRight': {
+          event.preventDefault();
           this.setPalette(this.paletteIndex + 1);
           break;
-        case 'ArrowLeft':
-          e.preventDefault();
+        }
+        case 'ArrowLeft': {
+          event.preventDefault();
           this.setPalette(this.paletteIndex - 1);
           break;
+        }
         case 'r':
-        case 'R':
+        case 'R': {
           this.setSpeed(1.5);
           break;
+        }
       }
     });
   }
