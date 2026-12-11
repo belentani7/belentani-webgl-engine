@@ -4,12 +4,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import fragment from '../shaders/fragment.glsl';
 import vertex from '../shaders/vertex.glsl';
 
+/** @type {{ width: number; height: number; pixelRatio: number }} */
 const device = {
   width: window.innerWidth,
   height: window.innerHeight,
   pixelRatio: window.devicePixelRatio
 };
 
+/** @type {Array<{ a: number; b: number }>} */
 const COLOR_PALETTES = [
   { a: 0x00_ff_9f, b: 0xbc_13_fe }, // cian/magenta (default)
   { a: 0xff_d7_00, b: 0xff_45_00 }, // oro/naranja
@@ -17,25 +19,50 @@ const COLOR_PALETTES = [
   { a: 0x00_ff_00, b: 0x00_00_ff } // verde/azul
 ];
 
+/**
+ * @typedef {Object} Uniforms
+ * @property {{ value: number }} uTime
+ * @property {{ value: number }} uSpeed
+ * @property {{ value: T.Color }} uColorA
+ * @property {{ value: T.Color }} uColorB
+ */
+
+/**
+ * @typedef {Object} StatsElements
+ * @property {HTMLElement|null} fpsEl
+ * @property {HTMLElement|null} vertsEl
+ * @property {HTMLElement|null} speedEl
+ * @property {number} frameCount
+ * @property {number} lastTime
+ */
+
 export default class BelentaniEngine {
-  scene;
-  camera;
-  renderer;
-  controls;
-  clock;
-  mesh;
-  uniforms;
+  /** @type {T.Scene} */ scene;
+  /** @type {T.PerspectiveCamera} */ camera;
+  /** @type {T.WebGLRenderer} */ renderer;
+  /** @type {OrbitControls} */ controls;
+  /** @type {T.Clock} */ clock;
+  // @ts-ignore: mesh is initialized in setGeometry() called from constructor
+  /** @type {T.Mesh} */ mesh;
+  /** @type {Uniforms} */ uniforms;
 
-  fpsEl;
-  vertsEl;
-  speedEl;
-  frameCount;
-  lastTime;
+  /** @type {StatsElements} */
+  stats = {
+    fpsEl: null,
+    vertsEl: null,
+    speedEl: null,
+    frameCount: 0,
+    lastTime: 0
+  };
 
-  paletteIndex;
-  speed;
+  /** @type {number} */ paletteIndex;
+  /** @type {number} */ speed;
 
+  /**
+   * @param {HTMLCanvasElement} canvas
+   */
   constructor(canvas) {
+    /** @type {HTMLCanvasElement} */
     this.canvas = canvas;
 
     this.scene = new T.Scene();
@@ -105,19 +132,22 @@ export default class BelentaniEngine {
   }
 
   setupStats() {
-    this.fpsEl = document.querySelector('#fps');
-    this.vertsEl = document.querySelector('#verts');
-    this.speedEl = document.querySelector('#speed');
-    this.frameCount = 0;
-    this.lastTime = performance.now();
+    this.stats.fpsEl = document.querySelector('#fps');
+    this.stats.vertsEl = document.querySelector('#verts');
+    this.stats.speedEl = document.querySelector('#speed');
+    this.stats.frameCount = 0;
+    this.stats.lastTime = performance.now();
 
     if (this.mesh && this.mesh.geometry) {
       const count = this.mesh.geometry.attributes.position.count;
-      if (this.vertsEl) this.vertsEl.textContent = count.toLocaleString();
+      if (this.stats.vertsEl) this.stats.vertsEl.textContent = count.toLocaleString();
     }
-    if (this.speedEl) this.speedEl.textContent = this.speed.toFixed(1);
+    if (this.stats.speedEl) this.stats.speedEl.textContent = this.speed.toFixed(1);
   }
 
+  /**
+   * @param {number} index
+   */
   setPalette(index) {
     this.paletteIndex = index % COLOR_PALETTES.length;
     const p = COLOR_PALETTES[this.paletteIndex];
@@ -127,16 +157,21 @@ export default class BelentaniEngine {
     const lights = this.scene.children.filter((c) => c instanceof T.PointLight);
     if (lights[0]) lights[0].color = new T.Color(p.a);
     if (lights[1]) lights[1].color = new T.Color(p.b);
-    if (this.speedEl) {
-      this.speedEl.textContent = this.speed.toFixed(1) + ' · paleta ' + (this.paletteIndex + 1);
+    if (this.stats.speedEl) {
+      this.stats.speedEl.textContent =
+        this.speed.toFixed(1) + ' · paleta ' + (this.paletteIndex + 1);
     }
   }
 
+  /**
+   * @param {number} newSpeed
+   */
   setSpeed(newSpeed) {
     this.speed = Math.max(0, Math.min(5, newSpeed));
     this.uniforms.uSpeed.value = this.speed;
-    if (this.speedEl) {
-      this.speedEl.textContent = this.speed.toFixed(1) + ' · paleta ' + (this.paletteIndex + 1);
+    if (this.stats.speedEl) {
+      this.stats.speedEl.textContent =
+        this.speed.toFixed(1) + ' · paleta ' + (this.paletteIndex + 1);
     }
   }
 
@@ -174,12 +209,12 @@ export default class BelentaniEngine {
 
   render() {
     const now = performance.now();
-    this.frameCount++;
+    this.stats.frameCount++;
 
-    if (now - this.lastTime >= 1000) {
-      if (this.fpsEl) this.fpsEl.textContent = this.frameCount;
-      this.frameCount = 0;
-      this.lastTime = now;
+    if (now - this.stats.lastTime >= 1000) {
+      if (this.stats.fpsEl) this.stats.fpsEl.textContent = String(this.stats.frameCount);
+      this.stats.frameCount = 0;
+      this.stats.lastTime = now;
     }
 
     this.uniforms.uTime.value = this.clock.getElapsedTime();

@@ -1,7 +1,8 @@
+packages:
+  - "."
 allowBuilds:
   '@parcel/watcher': true
   core-js: true
   esbuild: true
-
 blockExoticSubdeps: true
 minimumReleaseAge: 10080 # 7 days

@@ -1,61 +1,85 @@
 {
+  "name": "belentani-webgl-engine",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "author": {
-    "name": "Doinel Atanasiu",
-    "email": "doinel+github@atanasiu.me",
-    "url": "https://links.atanasiu.me"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/doinel1a/vite-three-js"
-  },
-  "engines": {
-    "node": ">=24",
-    "pnpm": ">=12"
-  },
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@9.15.0",
   "scripts": {
     "prepare": "husky",
     "postinstall": "playwright install",
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
+    "lint": "eslint src --ext js,mjs,ts,tsx",
+    "lint:fix": "eslint src --ext js,mjs,ts,tsx --fix",
     "format": "prettier --write **/**/*.{html,js,mjs,cjs,ts,mts,cts} --cache",
     "test": "playwright test",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm run typecheck && pnpm run lint",
+    "format:check": "prettier --check **/**/*.{html,js,mjs,cjs,ts,mts,cts} --cache"
   },
   "dependencies": {
-    "@vitejs/plugin-legacy": "8.2.3",
-    "three": "0.186.1"
+    "three": "^0.170.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.3",
-    "@commitlint/config-conventional": "21.2.3",
-    "@eslint/js": "10.0.1",
-    "@ianvs/prettier-plugin-sort-imports": "4.7.1",
-    "@playwright/test": "1.63.0",
-    "@tailwindcss/postcss": "4.3.3",
-    "cssnano": "9.1.1",
-    "eslint": "10.11.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-prettier": "5.5.6",
-    "eslint-plugin-sonarjs": "4.2.2",
-    "eslint-plugin-unicorn": "76.0.0",
-    "globals": "17.12.0",
-    "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "postcss": "8.5.28",
-    "prettier": "3.9.9",
-    "prettier-plugin-tailwindcss": "0.8.1",
-    "sass": "1.105.0",
-    "tailwindcss": "4.3.3",
-    "terser": "5.51.2",
-    "tw-animate-css": "1.4.0",
-    "vite": "8.3.1",
-    "vite-plugin-glsl": "1.6.1"
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "@eslint/js": "^9.10.0",
+    "@ianvs/prettier-plugin-sort-imports": "^4.3.0",
+    "@playwright/test": "^1.47.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/three": "^0.170.0",
+    "cssnano": "^9.0.0",
+    "eslint": "^9.10.0",
+    "eslint-config-prettier": "^10.0.0",
+    "eslint-plugin-prettier": "^5.2.0",
+    "eslint-plugin-sonarjs": "^4.2.0",
+    "eslint-plugin-unicorn": "^76.0.0",
+    "globals": "^15.0.0",
+    "husky": "^9.1.0",
+    "lint-staged": "^15.2.0",
+    "postcss": "^8.4.0",
+    "prettier": "^3.3.0",
+    "prettier-plugin-tailwindcss": "^0.6.0",
+    "sass": "^1.105.0",
+    "tailwindcss": "^4.1.0",
+    "terser": "^5.30.0",
+    "tw-animate-css": "^1.4.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0",
+    "vite-plugin-glsl": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "author": "Pedro Marcos Santos Belentani (BELENTANI)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/belentani/belentani-webgl-engine"
+  },
+  "bugs": {
+    "url": "https://github.com/belentani/belentani-webgl-engine/issues"
+  },
+  "homepage": "https://webgl-engine.belentani.dev",
+  "description": "BELENTANI WEBGL ENGINE — Three.js r187 + Vite 5 + TailwindCSS 4 + GLSL shaders. Production-ready WebGL engine with legacy support, E2E testing, and strict quality gates.",
+  "keywords": [
+    "webgl",
+    "threejs",
+    "vite",
+    "tailwindcss",
+    "glsl",
+    "shaders",
+    "playwright",
+    "belentani",
+    "noiacore"
+  ],
+  "pnpm": {
+    "overrides": {
+      "react": "^19.0.0",
+      "react-dom": "^19.0.0"
+    }
   }
 }

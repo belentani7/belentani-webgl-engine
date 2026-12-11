@@ -1,4 +1,3 @@
-import legacy from '@vitejs/plugin-legacy';
 import glsl from 'vite-plugin-glsl';
 
 import _config from './_config.js';
@@ -11,5 +10,5 @@ export default {
     host: HOST,
     port: PORT
   },
-  plugins: [legacy(), glsl()]
+  plugins: [glsl()]
 };
