@@ -42,3 +42,5 @@ yarn-error.log*
 *.sw?
 .vercel
 .env*
+*.bak*
+*.bak-*
