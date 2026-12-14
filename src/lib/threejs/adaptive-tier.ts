@@ -4,6 +4,8 @@
  * Based on BELENTANI belentani-webgl skill specifications
  */
 
+import * as THREE from 'three';
+
 export type Tier = 'low' | 'medium' | 'high';
 
 export interface TierConfig {
@@ -33,7 +35,10 @@ export const TIER_CONFIGS: Record<Tier, TierConfig> = {
     audioChannels: ['bass', 'mid'],
   },
   high: {
-    dpr: Math.min(window.devicePixelRatio || 1, typeof navigator !== 'undefined' && navigator.gpu ? 2 : 1.5),
+    dpr: Math.min(
+      window.devicePixelRatio || 1,
+      typeof navigator !== 'undefined' && 'gpu' in navigator ? 2 : 1.5,
+    ),
     maxParticles: 8000,
     postprocessing: true, // full chain
     multisampling: 4,
@@ -53,7 +58,7 @@ export function detectGPUTier(): Tier {
   if (typeof window === 'undefined') return 'medium';
   
   const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  const gl = (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
   if (!gl) return 'low';
   
   const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
@@ -182,7 +187,6 @@ export function createAdaptiveRenderer(
   renderer.setSize(canvas.clientWidth, canvas.clientHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
-  renderer.physicallyCorrectLights = true;
   
   // Auto-resize with ResizeObserver
   const resizeObserver = new ResizeObserver(() => {

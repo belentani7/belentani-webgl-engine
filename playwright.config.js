@@ -103,18 +103,18 @@ export default defineConfig({
     //   name: 'Google Chrome',
     //   use: { channel: 'chrome' },
     // },
-  ]
+  ],
 
   /*
     Folder for test artifacts such as screenshots, videos, traces, etc.
   */
   // outputDir: 'test-results/',
 
-  /*
-    Run your local dev server before starting the tests
-  */
-  // webServer: {
-  //   command: 'npm run start',
-  //   port: 3000,
-  // },
+  /* Start the Vite app so browser tests exercise the real page. */
+  webServer: {
+    command: 'npm run dev -- --host 127.0.0.1 --port 3000',
+    url: 'http://127.0.0.1:3000',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000,
+  },
 });
