@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { boundedDpr } from './render-budget.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -215,7 +216,7 @@ export default class BelentaniGalacticEngine {
       powerPreference: this.gpuProfile.integrated ? 'low-power' : 'high-performance'
     });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR));
+    this.renderer.setPixelRatio(boundedDpr(Math.max(1, width), Math.max(1, height), Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR), this.gpuProfile.integrated));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = GALACTIC_CONFIG.postProcessing.exposure;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1301,9 +1302,10 @@ export default class BelentaniGalacticEngine {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR));
+    this.renderer.setPixelRatio(boundedDpr(Math.max(1, width), Math.max(1, height), Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR), this.gpuProfile.integrated));
 
     if (this.composer) {
+      this.composer.setPixelRatio(this.renderer.getPixelRatio());
       this.composer.setSize(width, height);
     }
   }
