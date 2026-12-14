@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { renderScale } from '../lib/render-scale.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -185,8 +186,8 @@ export default class BelentaniGalacticEngine {
   // ============================================
 
   initThree() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
 
     // Escena
     this.scene = new THREE.Scene();
@@ -215,7 +216,9 @@ export default class BelentaniGalacticEngine {
       powerPreference: this.gpuProfile.integrated ? 'low-power' : 'high-performance'
     });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR));
+    this.renderer.setPixelRatio(renderScale(width, height,
+      Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR),
+      this.gpuProfile.integrated ? 2073600 : 4147200));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = GALACTIC_CONFIG.postProcessing.exposure;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1294,16 +1297,19 @@ export default class BelentaniGalacticEngine {
   }
 
   onResize() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR));
+    this.renderer.setPixelRatio(renderScale(width, height,
+      Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR),
+      this.gpuProfile.integrated ? 2073600 : 4147200));
 
     if (this.composer) {
+      this.composer.setPixelRatio(this.renderer.getPixelRatio());
       this.composer.setSize(width, height);
     }
   }
