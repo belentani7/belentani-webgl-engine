@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+import { renderBudget } from '../lib/gk-runtime.mjs';
 import fragment from '../shaders/fragment.glsl';
 import vertex from '../shaders/vertex.glsl';
 
@@ -79,7 +80,13 @@ export default class BelentaniEngine {
       preserveDrawingBuffer: true
     });
     this.renderer.setSize(device.width, device.height);
-    this.renderer.setPixelRatio(Math.min(device.pixelRatio, 2));
+    this.renderer.setPixelRatio(
+      renderBudget({
+        width: Math.max(1, device.width),
+        height: Math.max(1, device.height),
+        dpr: Math.min(window.devicePixelRatio || 1, 2)
+      })
+    );
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
@@ -241,6 +248,12 @@ export default class BelentaniEngine {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(device.width, device.height);
-    this.renderer.setPixelRatio(Math.min(device.pixelRatio, 2));
+    this.renderer.setPixelRatio(
+      renderBudget({
+        width: Math.max(1, device.width),
+        height: Math.max(1, device.height),
+        dpr: Math.min(window.devicePixelRatio || 1, 2)
+      })
+    );
   }
 }
