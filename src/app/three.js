@@ -6,7 +6,6 @@
  */
 
 import * as THREE from 'three';
-import { renderScale } from '../lib/render-scale.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -43,6 +42,7 @@ import postVert from '../shaders/postProcessing.glsl';
 import vignetteGrainFrag from '../shaders/vignetteFilmGrainFrag.glsl';
 import nebulaVert from '../shaders/volumetricNebula.glsl';
 import nebulaFrag from '../shaders/volumetricNebulaFrag.glsl';
+import { boundedDpr } from './render-budget.mjs';
 
 // ============================================
 // CONFIGURACIÓN Y CONSTANTES
@@ -90,6 +90,12 @@ function classifyGPU(gl) {
 // ============================================
 // CLASE PRINCIPAL: BELENTANI GALACTIC ENGINE
 // ============================================
+
+// Randomness here only changes decorative particle positions and timing.
+function visualRandom() {
+  // eslint-disable-next-line sonarjs/pseudo-random -- Not used for security or identifiers.
+  return Math.random();
+}
 
 export default class BelentaniGalacticEngine {
   // Three.js core
@@ -216,9 +222,14 @@ export default class BelentaniGalacticEngine {
       powerPreference: this.gpuProfile.integrated ? 'low-power' : 'high-performance'
     });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(renderScale(width, height,
-      Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR),
-      this.gpuProfile.integrated ? 2073600 : 4147200));
+    this.renderer.setPixelRatio(
+      boundedDpr(
+        width,
+        height,
+        Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR),
+        this.gpuProfile.integrated
+      )
+    );
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = GALACTIC_CONFIG.postProcessing.exposure;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -466,9 +477,9 @@ export default class BelentaniGalacticEngine {
     `;
     this.container.append(controls);
 
-    controls.querySelectorAll('.cam-btn').forEach((button) => {
+    for (const button of controls.querySelectorAll('.cam-btn')) {
       button.addEventListener('click', () => this.setCameraMode(button.dataset.mode));
-    });
+    }
   }
 
   createLegend() {
@@ -784,11 +795,11 @@ export default class BelentaniGalacticEngine {
     const nebulaConfigs = [
       ...GEOGRAPHY.map((g) => ({
         center: new THREE.Vector3(
-          (Math.random() - 0.5) * 10,
-          (Math.random() - 0.5) * 3,
-          (Math.random() - 0.5) * 10
+          (visualRandom() - 0.5) * 10,
+          (visualRandom() - 0.5) * 3,
+          (visualRandom() - 0.5) * 10
         ),
-        radius: GALACTIC_CONFIG.nebulae.baseSize + Math.random() * GALACTIC_CONFIG.nebulae.maxSize,
+        radius: GALACTIC_CONFIG.nebulae.baseSize + visualRandom() * GALACTIC_CONFIG.nebulae.maxSize,
         color: new THREE.Color(g.color),
         secondaryColor: new THREE.Color(g.color).multiplyScalar(0.5),
         density: 0.3 + (g.views / 300) * 0.4,
@@ -913,7 +924,7 @@ export default class BelentaniGalacticEngine {
     const armIndices = new Float32Array(starCount);
     const trackIds = new Float32Array(starCount);
 
-    tracks.forEach((track, index) => {
+    for (const [index, track] of tracks.entries()) {
       // Posición en el brazo espiral correspondiente
       const family = ARTISTIC_FAMILIES.find((f) => f.id === track.family) || ARTISTIC_FAMILIES[0];
       const armIndex = ARTISTIC_FAMILIES.indexOf(family);
@@ -927,7 +938,7 @@ export default class BelentaniGalacticEngine {
         GALACTIC_CONFIG.spiralArms.maxRadius,
         track.views / 120 // normalizado por vistas máximas
       );
-      const height = (Math.random() - 0.5) * 0.5;
+      const height = (visualRandom() - 0.5) * 0.5;
 
       positions[index * 3] = Math.cos(angle) * radius;
       positions[index * 3 + 1] = height;
@@ -947,7 +958,7 @@ export default class BelentaniGalacticEngine {
       durations[index] = track.durationSec / 400; // normalizado
       armIndices[index] = armIndex;
       trackIds[index] = index;
-    });
+    }
 
     geometry.setAttribute('instancePosition', new THREE.InstancedBufferAttribute(positions, 3));
     geometry.setAttribute('instanceSize', new THREE.InstancedBufferAttribute(sizes, 1));
@@ -993,7 +1004,7 @@ export default class BelentaniGalacticEngine {
     // Para cada constelación, crear líneas entre tracks de sus familias
     const lineSegments = [];
 
-    constellations.forEach((character, charIndex) => {
+    for (const [charIndex, character] of constellations.entries()) {
       const familyTracks = TRACKS.filter((t) => character.associatedFamilies.includes(t.family));
 
       // Conectar tracks cercanos en el mismo brazo
@@ -1016,7 +1027,7 @@ export default class BelentaniGalacticEngine {
           }
         }
       }
-    });
+    }
 
     if (lineSegments.length === 0) return;
 
@@ -1097,12 +1108,12 @@ export default class BelentaniGalacticEngine {
     // Partículas fluyendo de fuentes de tráfico hacia tracks
     const flows = [];
 
-    TRAFFIC_SOURCES.forEach((source, sourceIndex) => {
+    for (const [sourceIndex, source] of TRAFFIC_SOURCES.entries()) {
       const particlesPerSource = GALACTIC_CONFIG.particleFlows.particlesPerSource;
 
       // Tracks objetivo ponderados por vistas
       const targetTracks = TRACKS.filter((t) => t.views > 5)
-        .sort((a, b) => b.views - a.views)
+        .toSorted((a, b) => b.views - a.views)
         .slice(0, 20);
 
       for (let p = 0; p < particlesPerSource; p++) {
@@ -1122,16 +1133,16 @@ export default class BelentaniGalacticEngine {
           sourceId: sourceIndex,
           sourcePos: new THREE.Vector3(
             Math.cos(sourceAngle) * sourceRadius,
-            (Math.random() - 0.5) * 5,
+            (visualRandom() - 0.5) * 5,
             Math.sin(sourceAngle) * sourceRadius
           ),
           targetPos: new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius),
           color: new THREE.Color(source.color),
-          delay: Math.random() * 20,
-          lifetime: 8 + Math.random() * 8
+          delay: visualRandom() * 20,
+          lifetime: 8 + visualRandom() * 8
         });
       }
-    });
+    }
 
     if (flows.length === 0) return;
 
@@ -1265,12 +1276,12 @@ export default class BelentaniGalacticEngine {
     this.scene.add(centerLight);
 
     // Luces de acento en brazos
-    ARTISTIC_FAMILIES.slice(0, 3).forEach((family, index) => {
+    for (const [index, family] of ARTISTIC_FAMILIES.slice(0, 3).entries()) {
       const angle = index * ((Math.PI * 2) / 3);
       const light = new THREE.PointLight(family.color, 0.5, 15);
       light.position.set(Math.cos(angle) * 8, 2, Math.sin(angle) * 8);
       this.scene.add(light);
-    });
+    }
   }
 
   // ============================================
@@ -1282,7 +1293,7 @@ export default class BelentaniGalacticEngine {
     window.addEventListener('resize', this.onResize.bind(this));
 
     // Teclado
-    globalThis.addEventListener('keydown', this.onKeyDown.bind(this));
+    addEventListener('keydown', this.onKeyDown.bind(this));
 
     // Mouse para raycasting
     this.canvas.addEventListener('mousemove', this.onMouseMove.bind(this));
@@ -1304,14 +1315,21 @@ export default class BelentaniGalacticEngine {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(renderScale(width, height,
-      Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR),
-      this.gpuProfile.integrated ? 2073600 : 4147200));
+    this.renderer.setPixelRatio(
+      boundedDpr(
+        width,
+        height,
+        Math.min(window.devicePixelRatio || 1, this.gpuProfile.maxDPR),
+        this.gpuProfile.integrated
+      )
+    );
 
-    if (this.composer) {
-      this.composer.setPixelRatio(this.renderer.getPixelRatio());
-      this.composer.setSize(width, height);
+    if (!this.composer) {
+      return;
     }
+
+    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer.setSize(width, height);
   }
 
   onKeyDown(event) {
@@ -1399,7 +1417,7 @@ export default class BelentaniGalacticEngine {
     this.updateHover();
   }
 
-  onClick(event) {
+  onClick() {
     if (this.hoveredTrack !== null) {
       this.selectTrack(this.hoveredTrack);
     }
@@ -1409,22 +1427,21 @@ export default class BelentaniGalacticEngine {
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
     // Test contra estrellas instanced
-    if (this.instancedStars) {
-      // Para instanced mesh, necesitamos test manual
-      const intersects = this.raycastInstancedStars();
+    if (!this.instancedStars) return;
+    // Para instanced mesh, necesitamos test manual
+    const intersects = this.raycastInstancedStars();
 
-      if (intersects.length > 0) {
-        const trackId = intersects[0].instanceId;
-        if (trackId !== this.hoveredTrack) {
-          this.hoveredTrack = trackId;
-          this.showTooltip(trackId, intersects[0].point);
-          this.highlightTrack(trackId);
-        }
-      } else if (this.hoveredTrack !== null) {
-        this.hoveredTrack = null;
-        this.hideTooltip();
-        this.highlightTrack(-1);
+    if (intersects.length > 0) {
+      const trackId = intersects[0].instanceId;
+      if (trackId !== this.hoveredTrack) {
+        this.hoveredTrack = trackId;
+        this.showTooltip(trackId, intersects[0].point);
+        this.highlightTrack(trackId);
       }
+    } else if (this.hoveredTrack !== null) {
+      this.hoveredTrack = null;
+      this.hideTooltip();
+      this.highlightTrack(-1);
     }
   }
 
@@ -1443,10 +1460,9 @@ export default class BelentaniGalacticEngine {
       sphere.center.copy(pos);
       sphere.radius = 0.3 * (1 + track.watchTimeHours / 4);
 
-      if (this.raycaster.ray.intersectsSphere(sphere)) {
-        const distance = this.raycaster.ray.origin.distanceTo(pos);
-        results.push({ instanceId: index, distance, point: pos });
-      }
+      if (!this.raycaster.ray.intersectsSphere(sphere)) continue;
+      const distance = this.raycaster.ray.origin.distanceTo(pos);
+      results.push({ instanceId: index, distance, point: pos });
     }
 
     results.sort((a, b) => a.distance - b.distance);
@@ -1561,13 +1577,13 @@ export default class BelentaniGalacticEngine {
     this.cameraMode = mode;
 
     // Actualizar botones
-    document.querySelectorAll('.cam-btn').forEach((button) => {
+    for (const button of document.querySelectorAll('.cam-btn')) {
       button.classList.toggle('active', button.dataset.mode === mode);
-    });
+    }
 
     if (this.statsElements.cameraMode) {
-      this.statsElements.cameraMode.textContent =
-        mode === 'orbital' ? 'Orbital' : mode === 'first-person' ? 'Nave' : 'Cine';
+      const modeNames = { orbital: 'Orbital', 'first-person': 'Nave', cinematic: 'Cine' };
+      this.statsElements.cameraMode.textContent = modeNames[mode] ?? 'Cine';
     }
 
     switch (mode) {
@@ -1658,7 +1674,7 @@ export default class BelentaniGalacticEngine {
 
     if (!this.isVisible) return;
 
-    const delta = this.clock.getDelta();
+    this.clock.getDelta();
     const elapsed = this.clock.getElapsedTime();
 
     // Actualizar uniforms globales
@@ -1690,10 +1706,10 @@ export default class BelentaniGalacticEngine {
     }
 
     // Nebulosas
-    this.nebulae.forEach((nebula, index) => {
+    for (const [index, nebula] of this.nebulae.entries()) {
       nebula.rotation.y = elapsed * 0.01 * (index + 1);
       nebula.rotation.x = Math.sin(elapsed * 0.02) * 0.1;
-    });
+    }
 
     // Constelaciones: ciclar por personaje activo
     if (this.constellations && this.constellations.material.uniforms.uConstellationId) {
@@ -1725,7 +1741,7 @@ export default class BelentaniGalacticEngine {
     this.frameCount++;
     const now = performance.now();
 
-    if (!(now - this.lastFPSUpdate >= 1000)) {
+    if (now - this.lastFPSUpdate < 1000) {
       return;
     }
 
@@ -1747,10 +1763,10 @@ export default class BelentaniGalacticEngine {
 
     // Audio
     if (this.audioCtx) {
-      this.oscillators.forEach(({ osc }) => {
+      for (const { osc } of this.oscillators) {
         osc.stop();
         osc.disconnect();
-      });
+      }
       this.masterGain.disconnect();
       this.analyser?.disconnect();
       this.audioCtx.close();
@@ -1761,7 +1777,7 @@ export default class BelentaniGalacticEngine {
       if (object.geometry) object.geometry.dispose();
       if (object.material) {
         if (Array.isArray(object.material)) {
-          object.material.forEach((m) => m.dispose());
+          for (const material of object.material) material.dispose();
         } else {
           object.material.dispose();
         }
@@ -1772,9 +1788,9 @@ export default class BelentaniGalacticEngine {
     this.renderer.dispose();
 
     if (this.composer) {
-      this.composer.passes.forEach((p) => {
+      for (const p of this.composer.passes) {
         if (p.dispose) p.dispose();
-      });
+      }
     }
 
     // DOM
