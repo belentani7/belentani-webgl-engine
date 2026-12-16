@@ -20,6 +20,6 @@
       "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"]
     }
   },
-  "include": ["src/**/*", "vite.config.js", "_config.js"],
+  "include": ["src/**/*", "vite.config.js", "_config.js", "src/global.d.ts"],
   "exclude": ["node_modules", "dist", "src/lib/a11y-components"]
 }

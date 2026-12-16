@@ -71,3 +71,9 @@ Este producto se distribuye bajo la **MIT License**.
 ## Contenido de referencia (scrapeado real)
 
 La descripcion de Three.js se obtuvo directamente de `https://threejs.org/` (Three.js r187) usando la herramienta de scraping `bin/scrape-assets.py` de este ecosistema, sin inventar datos.
+
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.

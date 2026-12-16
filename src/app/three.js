@@ -43,7 +43,7 @@ export default class BelentaniEngine {
   /** @type {T.WebGLRenderer} */ renderer;
   /** @type {OrbitControls} */ controls;
   /** @type {T.Clock} */ clock;
-  // @ts-ignore: mesh is initialized in setGeometry() called from constructor
+  // @ts-expect-error: mesh is initialized in setGeometry() called from constructor
   /** @type {T.Mesh} */ mesh;
   /** @type {Uniforms} */ uniforms;
 
