@@ -26,13 +26,15 @@
   "scripts": {
     "prepare": "husky",
     "dev": "vite --host",
-    "build": "vite build",
+    "build": "vite build && node scripts/shield-audit.mjs --self-test dist",
     "preview": "vite preview",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "format": "prettier --write **/**/*.{html,js,mjs,cjs,ts,mts,cts,glsl,vert,frag} --cache",
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "shield:test": "node scripts/shield-audit.mjs --self-test",
+    "shield:audit": "node scripts/shield-audit.mjs dist"
   },
   "dependencies": {
     "three": "0.186.1"
