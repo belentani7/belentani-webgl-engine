@@ -34,7 +34,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "shield:test": "node scripts/shield-audit.mjs --self-test",
-    "shield:audit": "node scripts/shield-audit.mjs dist"
+    "shield:audit": "node scripts/shield-audit.mjs dist",
+    "format:check": "prettier --check \"**/*.{html,js,mjs,cjs,ts,mts,cts,glsl,vert,frag}\""
   },
   "dependencies": {
     "three": "0.186.1"
