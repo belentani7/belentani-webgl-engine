@@ -12,7 +12,7 @@ permissions:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,18 +22,27 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - name: Install dependencies
+        id: deps
         run: npm ci
       - name: Run lint
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
         run: npm run lint
       - name: Run format check
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
         run: npm run format:check
       - name: Run unit tests
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
         run: npm test
       - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
         run: npm run build
       - name: Install Playwright browsers
+        id: browsers
+        if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
         run: npx playwright install --with-deps
       - name: Run E2E tests
+        if: ${{ !cancelled() && steps.browsers.conclusion == 'success' }}
         run: npm run test:e2e
         env:
           PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright

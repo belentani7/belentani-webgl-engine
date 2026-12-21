@@ -11,6 +11,8 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './tests',
+  // Node's *.test.mjs suites run via npm test, not the browser runner.
+  testMatch: '**/browsers.test.js',
   /*
     Maximum time one test can run for.
   */

@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { boundedDpr } from './render-budget.mjs';
+import { boundedDpr, classifyGPU } from './render-budget.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -59,33 +59,6 @@ function safePaletteIndex(index, total = COLOR_PALETTES.length) {
   return ((index % total) + total) % total;
 }
 
-function classifyGPU(gl) {
-  let rendererName = '';
-  try {
-    if (gl) {
-      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      rendererName = String(
-        dbg
-          ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || ''
-          : gl.getParameter(gl.RENDERER) || ''
-      );
-    }
-  } catch {
-    rendererName = '';
-  }
-  const isIntegrated =
-    /uhd\s*620|hd\s*graphics|iris|intel\(r\)\s*uhd|swiftshader|llvmpipe|mesa/i.test(rendererName);
-  return {
-    integrated: isIntegrated,
-    subdivisions: isIntegrated ? 32 : 64,
-    maxDPR: isIntegrated ? 1.25 : 2,
-    label: isIntegrated ? 'UHD-620 Eco' : 'GPU High',
-    maxStars: isIntegrated ? 2000 : 5000,
-    maxParticles: isIntegrated ? 3000 : 10_000,
-    enablePostProcessing: !isIntegrated,
-    enableVolumetric: !isIntegrated
-  };
-}
 
 // ============================================
 // CLASE PRINCIPAL: BELENTANI GALACTIC ENGINE
