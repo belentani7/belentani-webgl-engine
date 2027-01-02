@@ -1,7 +1,6 @@
 export default {
   plugins: {
-    cssnano: {
-      preset: 'default'
-    }
+    '@tailwindcss/postcss': {},
+    cssnano: {}
   }
 };

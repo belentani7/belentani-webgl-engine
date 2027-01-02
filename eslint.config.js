@@ -2,13 +2,13 @@ import js from '@eslint/js';
 import prettierConfig from 'eslint-config-prettier/flat';
 import prettierPlugin from 'eslint-plugin-prettier/recommended';
 import { configs as sonarjs } from 'eslint-plugin-sonarjs';
-import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
+export default tseslint.config(
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   sonarjs.recommended,
-  unicorn.configs.recommended,
   prettierConfig,
   prettierPlugin,
   {
@@ -23,12 +23,39 @@ export default [
       }
     },
     rules: {
-      // unicorn adjustments
-      'unicorn/prevent-abbreviations': 'off',
-      'unicorn/no-null': 'off'
+      'no-unused-vars': 'warn',
+      'no-console': 'off'
     }
   },
   {
-    ignores: ['dist/**', 'node_modules/**', '**/*.html']
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.es2021
+      },
+      parserOptions: {
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      }
+    },
+    rules: {
+      'no-unused-vars': 'warn',
+      'no-console': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', ignoreRestSiblings: true, caughtErrorsIgnorePattern: '^_', varsIgnorePattern: '^_' }]
+    }
+  },
+  {
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      '**/*.html',
+      '**/*.d.ts',
+      'src/lib/a11y-components/**'
+    ]
   }
-];
+);

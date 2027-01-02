@@ -1,61 +1,79 @@
-# BELENTANI Galactic Engine — Immersive 3D Universe & Audio-Visual Architecture
+# Belentani WebGL Engine
 
-> **Three.js r187 + Vite 8 + GLSL Custom Shaders + Web Audio (432 Hz)**
-> Developed by **Pedro Belentani (BELENTANI)** · Creative Technologist & Immersive Systems Architect.
+Motor 3D WebGL construido sobre **Three.js r187**, Vite, TailwindCSS 4 y GLSL. Geometria icosaedra con desplazamiento de vertices en tiempo real, camara orbital, iluminacion puntual dinamica y panel de FPS/vertices en pantalla.
 
----
+> **Base derivada de `vite-three-js`** (MIT, Doinel Atanasiu). Conserva la licencia MIT del original. Atribucion obligatoria: ver `LICENSE` y creditos abajo.
 
-## 🌌 Overview
+## Stack
 
-`belentani-webgl-engine` is a production-grade WebGL rendering engine visualizing the entire BELENTANI artistic universe as an interactive galaxy containing 51 music tracks, 14 artistic families, demographic telemetry, WhatsApp distribution phenomena, and 11 narrative personas.
+| Capa | Tecnologia | Version |
+|------|-----------|---------|
+| Motor 3D | Three.js | 0.186.1 |
+| Bundler | Vite | 8.3.1 |
+| CSS | TailwindCSS | 4.3.3 |
+| Shaders | GLSL | via vite-plugin-glsl |
+| Lenguaje | JavaScript (ES modules) | — |
 
-### Technical Innovations
-1. **Adaptive GPU Performance Governance**: Automatic detection of integrated graphics (Intel UHD 620 / low-power GPUs) with dynamic pixel budgeting (`boundedDpr`) and fallback shaders to maintain solid 60 FPS.
-2. **Custom GLSL Shader Pipelines**: Volumetric ray-marching nebulas, gravitational lensing particle flows, black hole accretion disks, and custom post-processing bloom/chromatic aberration passes.
-3. **Spatial Web Audio (432 Hz)**: Harmonic soundscapes synthesized and spatialized in real-time.
-4. **Strict Code Quality & CI**: ESLint (Flat Config + SonarJS + Unicorn), Prettier formatting rules, Playwright E2E test suite, and automated render-budget verification scripts.
-
----
-
-## 🛠️ Architecture & Modules
-
-```
-src/
-├── app/
-│   ├── index.js                  # Application bootstrap & global debugging hooks
-│   ├── three.js                  # Main Galactic Engine renderer & scene graph orchestrator
-│   └── render-budget.mjs         # GPU tier classification & physical pixel budget limiter
-├── core/
-│   ├── audio-bus.js              # 432 Hz Web Audio synthesis & spatial routing
-│   └── media-importer.js         # Asset ingestion & texture management
-├── data/
-│   └── belentani-universe.ts     # Complete dataset: 51 tracks, 14 families, 11 personas
-└── shaders/                      # Custom GLSL vertex and fragment shaders
-    ├── blackHole*.glsl           # Event horizon & gravitational lensing
-    ├── galaxySpiral*.glsl        # Density-wave spiral arms & instanced star billboards
-    ├── darkMatter*.glsl          # Bézier gravitational filaments
-    └── bloom*.glsl               # High-dynamic-range post-processing effects
-```
-
----
-
-## 🚀 Quickstart & Development
+## Instalacion (3 comandos)
 
 ```bash
-# Install dependencies
-npm ci
+# 1. Instalar dependencias
+npm install
 
-# Start development server with HMR
+# 2. Servidor de desarrollo
 npm run dev
 
-# Run unit tests and render budget checks
-npm test
-
-# Build production bundle with automated shield audit
+# 3. Build de produccion
 npm run build
 ```
 
----
+## Uso
 
-## 📄 License
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+Abre `http://localhost:5173` (o el puerto que indique Vite). El motor renderiza automáticamente un icosaedro ondulante con cámara orbital.
+
+### Controles de teclado
+
+| Tecla | Acción |
+|-------|--------|
+| ↑ / ↓ | Aumentar / disminuir velocidad de la onda |
+| → / ← | Cambiar paleta de colores (4 disponibles) |
+| R | Resetear velocidad a 1.5 |
+| Arrastre | Rotar la cámara (OrbitControls) |
+| Scroll | Acercar / alejar cámara |
+
+La velocidad actual y la paleta activa se muestran en el panel superior derecho.
+
+## Personalizacion rapida
+
+Edita `src/shaders/vertex.glsl` y `fragment.glsl` para cambiar la geometria y los colores. Los uniforms expuestos son:
+
+- `uTime` — tiempo transcurrido (auto)
+- `uSpeed` — velocidad de la onda
+- `uColorA`, `uColorB` — extremos del gradiente
+
+## Cabeceras de seguridad
+
+`index.html` incluye las cabeceras de seguridad Microsoft (patron de elevacion del ecosistema Belentani): CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy.
+
+## Contacto ecosistema Belentani
+
+**Email obligatorio:** belentani7studio@proton.com (aparece en index.html y README.md de cada proyecto del ecosistema).
+
+## Licencia
+
+Este producto se distribuye bajo la **MIT License**.
+
+- Código propio de este producto: MIT (Pedro Marcos Santos Belentani).
+- Base derivada: `vite-three-js` — MIT, Doinel Atanasiu (`https://github.com/doinel1a/vite-three-js`).
+- Motor 3D: Three.js — MIT (`https://threejs.org/`).
+- Iconos de navegador en README original: alrra / browser-logos.
+
+## Contenido de referencia (scrapeado real)
+
+La descripcion de Three.js se obtuvo directamente de `https://threejs.org/` (Three.js r187) usando la herramienta de scraping `bin/scrape-assets.py` de este ecosistema, sin inventar datos.
+
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.
