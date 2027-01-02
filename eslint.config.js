@@ -12,7 +12,7 @@ export default [
   prettierConfig,
   prettierPlugin,
   {
-    files: ['**/*.js'],
+    files: ['**/*.{js,mjs,cjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

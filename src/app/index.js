@@ -14,19 +14,36 @@ let belentaniEngine = null;
 
 function init() {
   const canvas = document.querySelector('#canvas');
-  const container = document.querySelector('#app') || document.body;
-
   if (!canvas) {
     console.error('Canvas #canvas no encontrado');
     return;
   }
+
+  const container = document.querySelector('#app') || document.body;
+  const status = document.querySelector('#engine-status');
+  if (container.dataset.engineState !== 'loading') return;
 
   // Prevenir scroll en body cuando canvas tiene foco
   canvas.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
   canvas.addEventListener('touchmove', (event) => event.preventDefault(), { passive: false });
 
   // Crear engine
-  belentaniEngine = new BelentaniGalacticEngine(canvas, container);
+  try {
+    belentaniEngine = new BelentaniGalacticEngine(canvas, container);
+    container.dataset.engineState = 'ready';
+    if (status) status.hidden = true;
+  } catch (error) {
+    const unsupported = error instanceof Error && error.name === 'WebGLUnavailableError';
+    container.dataset.engineState = unsupported ? 'unsupported' : 'error';
+    if (status) {
+      status.textContent = unsupported
+        ? 'Este dispositivo no ofrece WebGL 2. La experiencia 3D necesita un navegador compatible.'
+        : 'No se pudo iniciar el motor 3D. Recarga la página para volver a intentarlo.';
+      status.hidden = false;
+    }
+    console.error('Error de inicialización del motor galáctico:', error);
+    return;
+  }
 
   // Exponer controles globales para debugging (solo en desarrollo)
   if (import.meta.env.DEV) {
@@ -62,7 +79,11 @@ function handleRejection(event) {
 }
 
 // Inicializar cuando el DOM esté listo
-addEventListener('load', init);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}
 addEventListener('error', handleError);
 addEventListener('unhandledrejection', handleRejection);
 

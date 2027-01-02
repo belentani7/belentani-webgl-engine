@@ -140,7 +140,12 @@ export default class BelentaniGalacticEngine {
 
     // Detectar GPU
     const probeCanvas = document.createElement('canvas');
-    const probeGl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+    const probeGl = probeCanvas.getContext('webgl2');
+    if (!probeGl) {
+      const error = new Error('WebGL 2 is unavailable');
+      error.name = 'WebGLUnavailableError';
+      throw error;
+    }
     this.gpuProfile = classifyGPU(probeGl);
 
     this.initThree();
@@ -1627,7 +1632,6 @@ export default class BelentaniGalacticEngine {
 
     if (!this.isVisible) return;
 
-    const delta = this.clock.getDelta();
     const elapsed = this.clock.getElapsedTime();
 
     // Actualizar uniforms globales
